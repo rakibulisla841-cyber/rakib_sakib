@@ -1,0 +1,6 @@
+{
+  "name": "ভোটার স্লিপ মেকার — ইউপি নির্বাচন",
+  "description": "ইউনিয়ন পরিষদ নির্বাচনের ভোটার তালিকা থেকে নিরাপদে ও সহজে প্রিন্ট-রেডি ভোটার স্লিপ ও বাড়িভিত্তিক বিতরণ তালিকা তৈরি করুন।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
