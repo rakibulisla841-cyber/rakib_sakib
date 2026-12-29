@@ -5,23 +5,38 @@
   --font-serif-bn: "Noto Serif Bengali", "Hind Siliguri", Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #f7f8f6;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #eff2ee;
-  --color-border-hair: #dce2da;
-  --color-border-strong: #bfc8bc;
-  --color-ink: #141f1a;
-  --color-ink-muted: #4b5951;
-  --color-ink-soft: #6b7870;
+  /* Official Brand Colors — Deep Islamic Forest Green & Warm Gold */
+  --color-forest: #07430c;
+  --color-forest-deep: #042f08;
+  --color-forest-mid: #0b5d12;
+  --color-forest-soft: #e6f4f2;
+  --color-forest-tint: #eff8f5;
 
-  --color-civic: #0e5a3e;
-  --color-civic-hover: #0a4630;
-  --color-civic-soft: #e8f3ee;
-  --color-crimson: #c2272d;
-  --color-crimson-hover: #a11e23;
-  --color-crimson-soft: #fbecec;
-  --color-amber-warn: #8c5200;
-  --color-amber-soft: #fdf4e3;
+  --color-gold: #c99712;
+  --color-gold-bright: #e5b73b;
+  --color-gold-soft: #fbf3dc;
+
+  --color-cta-orange: #e57200;
+  --color-cta-orange-hover: #c96200;
+
+  --color-splash-sky: #18b8f8;
+  --color-splash-sky-hover: #0ea5e9;
+
+  --color-lavender: #f4eef8;
+  --color-lavender-pill: #e8dcf4;
+  --color-lavender-border: #e5d9ee;
+
+  --color-due: #b91c1c;
+  --color-due-soft: #fef2f2;
+
+  --color-canvas: #f5f8f6;
+  --color-surface: #ffffff;
+  --color-border-hair: #dce5df;
+  --color-border-strong: #c2d0c7;
+
+  --color-ink: #122416;
+  --color-ink-muted: #4b5d50;
+  --color-ink-soft: #6e8073;
 }
 
 @layer base {
@@ -38,14 +53,14 @@
     min-height: 100vh;
     background-color: var(--color-canvas);
     color: var(--color-ink);
+    overflow-x: hidden;
   }
 
   button,
   a,
   input,
   select,
-  textarea,
-  summary {
+  textarea {
     font-family: inherit;
   }
 }
@@ -54,72 +69,43 @@
   font-variant-numeric: tabular-nums;
 }
 
-.slip-serif {
+.bn-serif {
   font-family: var(--font-serif-bn);
 }
 
-/* Smooth disclosure styling */
-details.vp-details > summary {
-  list-style: none;
-  cursor: pointer;
-}
-details.vp-details > summary::-webkit-details-marker {
-  display: none;
+.header-curve {
+  border-bottom-left-radius: 28px;
+  border-bottom-right-radius: 28px;
 }
 
-/* Exact A4 Print Engine */
-@page {
-  size: A4 portrait;
-  margin: 8mm;
+.soft-card {
+  box-shadow: 0 6px 20px rgba(7, 67, 12, 0.08);
 }
 
+.nav-shadow {
+  box-shadow: 0 -4px 18px rgba(7, 67, 12, 0.06);
+}
+
+/* Safe area bottom padding for mobile browsers */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Print ID Card & Receipt Styles */
 @media print {
-  html,
   body {
     background: #ffffff !important;
-    color: #000000 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
   }
 
   .no-print {
     display: none !important;
   }
 
-  .print-only {
-    display: block !important;
-  }
-
-  .print-sheet-page {
-    width: 194mm !important;
-    min-height: 279mm !important;
-    padding: 0 !important;
-    margin: 0 auto !important;
+  .print-card {
     box-shadow: none !important;
-    border: none !important;
-    page-break-after: always;
-    break-after: page;
-    background: #ffffff !important;
+    border: 1.5px solid #07430c !important;
+    margin: 0 auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
-
-  .print-sheet-page:last-child {
-    page-break-after: auto;
-    break-after: auto;
-  }
-
-  .print-slip-cell {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .house-print-group {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-}
-
-.print-only {
-  display: none;
 }

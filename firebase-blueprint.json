@@ -1,0 +1,228 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Marks a Firebase Auth UID as an organization administrator.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated member account and profile information.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "fatherName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "bloodGroup": { "type": "string", "enum": ["", "A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"] },
+        "address": { "type": "string", "maxLength": 300 },
+        "memberId": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "enum": ["member", "admin"] },
+        "status": { "type": "string", "enum": ["guest", "pending", "approved", "rejected"] },
+        "isBloodDonor": { "type": "boolean" },
+        "photoData": { "type": "string", "maxLength": 32000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "fatherName", "phone", "bloodGroup", "address", "memberId", "role", "status", "isBloodDonor", "photoData", "createdAt", "updatedAt"]
+    },
+    "MemberApplication": {
+      "title": "MemberApplication",
+      "description": "Membership application submitted for admin verification and approval.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fatherName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"] },
+        "address": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "photoData": { "type": "string", "maxLength": 32000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "memberId": { "type": "string", "maxLength": 40 },
+        "reviewNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "fatherName", "phone", "bloodGroup", "address", "photoData", "status", "memberId", "reviewNote", "createdAt", "updatedAt"]
+    },
+    "PublicMember": {
+      "title": "PublicMember",
+      "description": "Public non-sensitive organization member directory card.",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "designation": { "type": "string", "maxLength": 80 },
+        "bloodGroup": { "type": "string", "enum": ["", "A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"] },
+        "area": { "type": "string", "maxLength": 120 },
+        "isBloodDonor": { "type": "boolean" },
+        "joinedLabel": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberId", "uid", "displayName", "designation", "bloodGroup", "area", "isBloodDonor", "joinedLabel", "createdAt", "updatedAt"]
+    },
+    "BloodDonor": {
+      "title": "BloodDonor",
+      "description": "Opted-in emergency blood donor listing.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"] },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "area": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "lastDonationDate": { "type": "string", "maxLength": 40 },
+        "available": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "bloodGroup", "phone", "area", "lastDonationDate", "available", "createdAt", "updatedAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Official organization notice or announcement.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 2500 },
+        "category": { "type": "string", "maxLength": 40 },
+        "isPinned": { "type": "boolean" },
+        "dateLabel": { "type": "string", "maxLength": 40 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "category", "isPinned", "dateLabel", "authorId", "createdAt", "updatedAt"]
+    },
+    "OrgEvent": {
+      "title": "OrgEvent",
+      "description": "Community event or youth activity.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 2000 },
+        "dateLabel": { "type": "string", "maxLength": 60 },
+        "timeLabel": { "type": "string", "maxLength": 60 },
+        "location": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 40 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "dateLabel", "timeLabel", "location", "category", "authorId", "createdAt", "updatedAt"]
+    },
+    "EventRsvp": {
+      "title": "EventRsvp",
+      "description": "Member RSVP response for an organization event.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "eventId": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["going", "interested"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "eventId", "displayName", "status", "createdAt", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Gallery memory highlight card.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "caption": { "type": "string", "maxLength": 400 },
+        "category": { "type": "string", "maxLength": 40 },
+        "theme": { "type": "string", "enum": ["emerald", "gold", "teal", "maroon", "sky"] },
+        "dateLabel": { "type": "string", "maxLength": 40 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "caption", "category", "theme", "dateLabel", "authorId", "createdAt", "updatedAt"]
+    },
+    "HadiyaRecord": {
+      "title": "HadiyaRecord",
+      "description": "Member monthly hadiya due and payment verification record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "memberName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "month": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["due", "submitted", "paid"] },
+        "method": { "type": "string", "enum": ["", "bKash", "Nagad", "Rocket", "Cash"] },
+        "txRef": { "type": "string", "maxLength": 80 },
+        "note": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "memberName", "month", "amount", "status", "method", "txRef", "note", "createdAt", "updatedAt"]
+    },
+    "ConnectionTest": {
+      "title": "ConnectionTest",
+      "description": "Startup connectivity probe document.",
+      "type": "object",
+      "properties": {
+        "ok": { "type": "boolean" }
+      },
+      "required": ["ok"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Admin role lookup records."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private authenticated user profiles."
+    },
+    "/member_applications/{uid}": {
+      "schema": { "$ref": "#/entities/MemberApplication" },
+      "description": "Membership applications awaiting admin verification."
+    },
+    "/public_members/{memberId}": {
+      "schema": { "$ref": "#/entities/PublicMember" },
+      "description": "Public approved member directory without private PII."
+    },
+    "/blood_donors/{uid}": {
+      "schema": { "$ref": "#/entities/BloodDonor" },
+      "description": "Opted-in blood donor contact cards."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Organization notices and announcements."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/OrgEvent" },
+      "description": "Community events and programs."
+    },
+    "/events/{eventId}/rsvps/{uid}": {
+      "schema": { "$ref": "#/entities/EventRsvp" },
+      "description": "Member RSVP responses scoped under parent events."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Organization gallery highlights."
+    },
+    "/hadiya_records/{recordId}": {
+      "schema": { "$ref": "#/entities/HadiyaRecord" },
+      "description": "Private monthly hadiya dues and payment submissions."
+    },
+    "/test/connection": {
+      "schema": { "$ref": "#/entities/ConnectionTest" },
+      "description": "Harmless connectivity check endpoint."
+    }
+  }
+}
