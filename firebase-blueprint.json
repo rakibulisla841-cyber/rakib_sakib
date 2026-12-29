@@ -169,6 +169,27 @@
       },
       "required": ["userId", "memberName", "month", "amount", "status", "method", "txRef", "note", "createdAt", "updatedAt"]
     },
+    "FundTransaction": {
+      "title": "FundTransaction",
+      "description": "Public transparent organization fund income and expense ledger entry (no private PII).",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "amount": { "type": "number" },
+        "memberName": { "type": "string", "maxLength": 120 },
+        "memberId": { "type": "string", "maxLength": 40 },
+        "method": { "type": "string", "enum": ["", "bKash", "Nagad", "Rocket", "Cash", "Bank"] },
+        "dateLabel": { "type": "string", "maxLength": 60 },
+        "note": { "type": "string", "maxLength": 600 },
+        "sourceRef": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "category", "amount", "memberName", "memberId", "method", "dateLabel", "note", "sourceRef", "authorId", "createdAt", "updatedAt"]
+    },
     "ConnectionTest": {
       "title": "ConnectionTest",
       "description": "Startup connectivity probe document.",
@@ -219,6 +240,10 @@
     "/hadiya_records/{recordId}": {
       "schema": { "$ref": "#/entities/HadiyaRecord" },
       "description": "Private monthly hadiya dues and payment submissions."
+    },
+    "/fund_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/FundTransaction" },
+      "description": "Public transparent fund income deposits and expense notes managed by admins."
     },
     "/test/connection": {
       "schema": { "$ref": "#/entities/ConnectionTest" },

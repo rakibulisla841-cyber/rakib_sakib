@@ -20,9 +20,11 @@ import { EventsView, NoticesView } from './components/NoticesEventsViews';
 import { BloodDonorsView } from './components/BloodDonorsView';
 import { AboutView, GalleryView } from './components/GalleryAboutViews';
 import { HadiyaView } from './components/HadiyaView';
+import { FundLedgerView } from './components/FundLedgerView';
 import { AdminPanelView, MembersView, ProfileView } from './components/MembersProfileViews';
 import { PrayerTimesView } from './components/PrayerTimesView';
 import { HotlinesView } from './components/HotlinesView';
+import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 import { OrgEmblem } from './components/OrgEmblem';
 import {
   BANGLADESH_PRAYER_CITIES,
@@ -34,6 +36,7 @@ import {
   AdminMarker,
   AppView,
   BloodDonor,
+  FundTransaction,
   GalleryItem,
   HadiyaRecord,
   MemberApplication,
@@ -51,6 +54,7 @@ import {
   fetchAllUsersAdmin,
   fetchBloodDonors,
   fetchEvents,
+  fetchFundTransactions,
   fetchGallery,
   fetchHadiyaForUser,
   fetchMyApplication,
@@ -78,6 +82,7 @@ function PortalApp() {
   const [donors, setDonors] = useState<BloodDonor[]>([]);
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [members, setMembers] = useState<PublicMember[]>([]);
+  const [fundTransactions, setFundTransactions] = useState<FundTransaction[]>([]);
   const [myHadiya, setMyHadiya] = useState<HadiyaRecord[]>([]);
 
   // Admin state
@@ -117,18 +122,20 @@ function PortalApp() {
   const isAdmin = Boolean(isSuperAdmin || (user && user.emailVerified && hasAdminMarker));
 
   const loadPublicData = useCallback(async () => {
-    const [ntc, evt, dnr, gal, mem] = await Promise.all([
+    const [ntc, evt, dnr, gal, mem, fnd] = await Promise.all([
       fetchNotices(),
       fetchEvents(),
       fetchBloodDonors(),
       fetchGallery(),
       fetchPublicMembers(),
+      fetchFundTransactions(),
     ]);
     setNotices(ntc);
     setEvents(evt);
     setDonors(dnr);
     setGallery(gal);
     setMembers(mem);
+    setFundTransactions(fnd);
   }, []);
 
   const loadPrivateData = useCallback(async (activeUser: User) => {
@@ -287,6 +294,17 @@ function PortalApp() {
     .filter((r) => r.status === 'due')
     .reduce((sum, r) => sum + Number(r.amount || 0), 0);
 
+  const fundSummary = fundTransactions.reduce(
+    (acc, tx) => {
+      const amt = Number(tx.amount || 0);
+      if (tx.type === 'income') acc.income += amt;
+      else acc.expense += amt;
+      acc.balance = acc.income - acc.expense;
+      return acc;
+    },
+    { income: 0, expense: 0, balance: 0 }
+  );
+
   const pendingAppCount = adminApps.filter((a) => a.status === 'pending').length;
 
   if (!authReady && view === 'splash') {
@@ -324,6 +342,7 @@ function PortalApp() {
 
   const desktopNavItems: { id: AppView; label: string }[] = [
     { id: 'home', label: 'হোম' },
+    { id: 'fund', label: 'ফান্ড হিসাব' },
     { id: 'notices', label: 'নোটিশ' },
     { id: 'events', label: 'কার্যক্রম' },
     { id: 'donors', label: 'রক্তদাতা' },
@@ -393,6 +412,7 @@ function PortalApp() {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton variant="nav" />
             {profile ? (
               <button
                 type="button"
@@ -431,6 +451,7 @@ function PortalApp() {
             profile={profile}
             isAdmin={isAdmin}
             totalDue={totalDue}
+            fundSummary={fundSummary}
             notices={notices}
             events={events}
             pendingAppCount={pendingAppCount}
@@ -481,6 +502,15 @@ function PortalApp() {
             onSetGpsCoords={setPrayerGps}
             school={prayerSchool}
             onChangeSchool={setPrayerSchool}
+          />
+        )}
+        {view === 'fund' && (
+          <FundLedgerView
+            transactions={fundTransactions}
+            members={members}
+            isAdmin={isAdmin}
+            adminUid={user?.uid || ''}
+            onRefresh={refreshAll}
           />
         )}
         {view === 'hadiya' && profile && (
@@ -549,6 +579,8 @@ function PortalApp() {
           })}
         </div>
       </nav>
+
+      <OfflineIndicator />
     </div>
   );
 }

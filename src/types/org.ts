@@ -15,6 +15,7 @@ export type AppView =
   | 'prayer'
   | 'hotlines'
   | 'hadiya'
+  | 'fund'
   | 'members'
   | 'profile'
   | 'admin';
@@ -121,6 +122,43 @@ export interface AdminMarker {
   email: string;
   createdAt?: unknown;
 }
+
+export type FundPaymentMethod = '' | 'bKash' | 'Nagad' | 'Rocket' | 'Cash' | 'Bank';
+
+export interface FundTransaction {
+  id: string;
+  type: 'income' | 'expense';
+  title: string;
+  category: string;
+  amount: number;
+  memberName: string;
+  memberId: string;
+  method: FundPaymentMethod;
+  dateLabel: string;
+  note: string;
+  sourceRef: string;
+  authorId: string;
+}
+
+export const FUND_INCOME_CATEGORIES: string[] = [
+  'মাসিক হাদিয়া',
+  'স্বেচ্ছা অনুদান',
+  'সদস্য ভর্তি ফি',
+  'বিশেষ অনুদান',
+  'ইভেন্ট তহবিল',
+  'অন্যান্য জমা',
+];
+
+export const FUND_EXPENSE_CATEGORIES: string[] = [
+  'অসহায় ও ত্রাণ সহায়তা',
+  'রক্তদান ও চিকিৎসা',
+  'ইফতার ও রমজান',
+  'দাওয়াহ ও মাহফিল',
+  'শিক্ষা ও ক্রীড়া',
+  'বৃক্ষরোপণ ও পরিচ্ছন্নতা',
+  'অফিস ও প্রচার',
+  'অন্যান্য খরচ',
+];
 
 export const ORG_NAME = 'পুরাইকাটি–গোপালপুর আল-ইত্তিহাদ যুব সংঘ';
 export const ORG_SHORT_NAME = 'আল-ইত্তিহাদ যুব সংঘ';

@@ -13,6 +13,7 @@ import {
   ChevronRight,
   MapPin,
   Pin,
+  Wallet,
 } from 'lucide-react';
 import {
   AppView,
@@ -25,12 +26,14 @@ import {
 } from '../types/org';
 import { formatBanglaTaka, toBanglaDigits } from '../utils/formatters';
 import { getNextPrayer, PrayerTimingsData } from '../services/prayerService';
+import { PWAInstallButton } from './PWAInstallButton';
 import { OrgEmblem } from './OrgEmblem';
 
 interface HomeViewProps {
   profile: UserProfile | null;
   isAdmin: boolean;
   totalDue: number;
+  fundSummary: { income: number; expense: number; balance: number };
   notices: Notice[];
   events: OrgEvent[];
   pendingAppCount: number;
@@ -49,6 +52,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   profile,
   isAdmin,
   totalDue,
+  fundSummary,
   notices,
   events,
   pendingAppCount,
@@ -67,6 +71,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const nextPrayer = prayerData ? getNextPrayer(prayerData, nowTick) : null;
 
   const actions: QuickActionItem[] = [
+    { id: 'fund', label: 'ফান্ড হিসাব', icon: Wallet },
     { id: 'notices', label: 'নোটিশ', icon: Bell },
     { id: 'events', label: 'কার্যক্রম', icon: CalendarCheck2 },
     { id: 'donors', label: 'রক্তদাতা', icon: Droplets },
@@ -252,6 +257,37 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         </section>
 
+        {/* Public Transparent Fund Summary Strip */}
+        <button
+          type="button"
+          onClick={() => onNavigate('fund')}
+          className="w-full text-left bg-forest text-white hover:bg-forest-mid rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 transition-colors cursor-pointer soft-card"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-xl bg-white/15 text-gold-bright flex items-center justify-center shrink-0">
+              <Wallet className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-white/80">স্বচ্ছ ফান্ড হিসাব ও ক্যালকুলেটর (সবাই দেখতে পারবে)</p>
+              <p className="font-bold text-[16px] text-gold-bright tabular-nums truncate">
+                বর্তমান তহবিল:{' '}
+                {fundSummary.balance < 0
+                  ? `− ${formatBanglaTaka(Math.abs(fundSummary.balance))}`
+                  : formatBanglaTaka(fundSummary.balance)}
+              </p>
+              <p className="text-[11.5px] text-white/80 tabular-nums mt-0.5">
+                জমা {formatBanglaTaka(fundSummary.income)} · খরচ {formatBanglaTaka(fundSummary.expense)}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="hidden sm:inline-block px-3 py-1 rounded-lg bg-white/15 text-white text-xs font-bold">
+              বিস্তারিত
+            </span>
+            <ChevronRight className="w-5 h-5 text-gold-bright" />
+          </div>
+        </button>
+
         {/* Live Prayer Time Compact Strip */}
         <button
           type="button"
@@ -282,6 +318,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <ChevronRight className="w-5 h-5 text-forest" />
           </div>
         </button>
+
+        {/* PWA App Install / Download Banner */}
+        <PWAInstallButton variant="banner" />
 
         {/* Live Highlights — fills desktop nicely and gives instant value on mobile scroll */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">

@@ -23,6 +23,8 @@ import type {
   AdminMarker,
   BloodDonor,
   BloodGroup,
+  FundPaymentMethod,
+  FundTransaction,
   GalleryItem,
   HadiyaRecord,
   MemberApplication,
@@ -551,6 +553,154 @@ export async function updateHadiyaStatusAdmin(
     await updateDoc(doc(db, 'hadiya_records', id), payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function fetchFundTransactions(): Promise<FundTransaction[]> {
+  const path = 'fund_transactions';
+  try {
+    const snap = await getDocs(query(collection(db, path), limit(250)));
+    const list = snap.docs.map((d) => {
+      const data = d.data() as Omit<FundTransaction, 'id'> & { createdAt?: { toMillis?: () => number } };
+      return {
+        id: d.id,
+        type: data.type,
+        title: data.title,
+        category: data.category,
+        amount: Number(data.amount || 0),
+        memberName: data.memberName || '',
+        memberId: data.memberId || '',
+        method: (data.method || '') as FundPaymentMethod,
+        dateLabel: data.dateLabel || '',
+        note: data.note || '',
+        sourceRef: data.sourceRef || '',
+        authorId: data.authorId || '',
+        _ts: typeof data.createdAt?.toMillis === 'function' ? data.createdAt.toMillis() : 0,
+      };
+    });
+    list.sort((a, b) => b._ts - a._ts);
+    return list.map(({ _ts, ...rest }) => rest);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function createFundTransactionAdmin(params: {
+  type: 'income' | 'expense';
+  title: string;
+  category: string;
+  amount: number;
+  memberName: string;
+  memberId: string;
+  method: FundPaymentMethod;
+  dateLabel: string;
+  note: string;
+  sourceRef?: string;
+  authorId: string;
+  customId?: string;
+}): Promise<FundTransaction> {
+  const id = (params.customId || sanitizeDocId(params.type === 'income' ? 'finc' : 'fexp'))
+    .replace(/[^a-zA-Z0-9_-]/g, '')
+    .slice(0, 120);
+  const path = `fund_transactions/${id}`;
+  const item = {
+    type: params.type,
+    title: params.title.trim().slice(0, 160),
+    category: params.category.trim().slice(0, 60) || (params.type === 'income' ? 'অন্যান্য জমা' : 'অন্যান্য খরচ'),
+    amount: Math.max(1, Math.min(10000000, Number(params.amount))),
+    memberName: params.memberName.trim().slice(0, 120),
+    memberId: params.memberId.trim().slice(0, 40),
+    method: params.method,
+    dateLabel: params.dateLabel.trim().slice(0, 60) || todayBanglaLabel(),
+    note: params.note.trim().slice(0, 600),
+    sourceRef: (params.sourceRef || '').trim().slice(0, 128),
+    authorId: params.authorId,
+  };
+  try {
+    await setDoc(doc(db, 'fund_transactions', id), {
+      ...item,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return { id, ...item };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function updateFundTransactionAdmin(
+  id: string,
+  params: {
+    type: 'income' | 'expense';
+    title: string;
+    category: string;
+    amount: number;
+    memberName: string;
+    memberId: string;
+    method: FundPaymentMethod;
+    dateLabel: string;
+    note: string;
+    sourceRef?: string;
+  }
+): Promise<void> {
+  const path = `fund_transactions/${id}`;
+  try {
+    await updateDoc(doc(db, 'fund_transactions', id), {
+      type: params.type,
+      title: params.title.trim().slice(0, 160),
+      category: params.category.trim().slice(0, 60) || (params.type === 'income' ? 'অন্যান্য জমা' : 'অন্যান্য খরচ'),
+      amount: Math.max(1, Math.min(10000000, Number(params.amount))),
+      memberName: params.memberName.trim().slice(0, 120),
+      memberId: params.memberId.trim().slice(0, 40),
+      method: params.method,
+      dateLabel: params.dateLabel.trim().slice(0, 60) || todayBanglaLabel(),
+      note: params.note.trim().slice(0, 600),
+      sourceRef: (params.sourceRef || '').trim().slice(0, 128),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteFundTransactionAdmin(id: string): Promise<void> {
+  const path = `fund_transactions/${id}`;
+  try {
+    await deleteDoc(doc(db, 'fund_transactions', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function syncHadiyaToFundAdmin(params: {
+  record: HadiyaRecord;
+  memberId: string;
+  adminUid: string;
+}): Promise<void> {
+  const txId = `hdy_fund_${params.record.id}`.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 120);
+  const ref = doc(db, 'fund_transactions', txId);
+  const snap = await getDoc(ref);
+  const title = `মাসিক হাদিয়া — ${params.record.month}`.slice(0, 160);
+  const payload = {
+    type: 'income' as const,
+    title,
+    category: 'মাসিক হাদিয়া',
+    amount: Math.max(1, Math.min(10000000, Number(params.record.amount))),
+    memberName: params.record.memberName.trim().slice(0, 120),
+    memberId: params.memberId.trim().slice(0, 40),
+    method: (params.record.method || 'Cash') as FundPaymentMethod,
+    dateLabel: todayBanglaLabel(),
+    note: 'হাদিয়া পেমেন্ট নিশ্চিতকরণ থেকে স্বয়ংক্রিয়ভাবে ফান্ডে যুক্ত।',
+    sourceRef: params.record.id.slice(0, 128),
+  };
+  if (snap.exists()) {
+    await updateFundTransactionAdmin(txId, payload);
+  } else {
+    await createFundTransactionAdmin({
+      ...payload,
+      authorId: params.adminUid,
+      customId: txId,
+    });
   }
 }
 

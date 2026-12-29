@@ -170,6 +170,22 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidFundTransaction(data) {
+      return data.type in ['income', 'expense']
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && (data.amount is int || data.amount is float) && data.amount > 0 && data.amount <= 10000000
+        && data.memberName is string && data.memberName.size() <= 120
+        && data.memberId is string && data.memberId.size() <= 40
+        && data.method in ['', 'bKash', 'Nagad', 'Rocket', 'Cash', 'Bank']
+        && data.dateLabel is string && data.dateLabel.size() <= 60
+        && data.note is string && data.note.size() <= 600
+        && data.sourceRef is string && data.sourceRef.size() <= 128
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // 1. Admins marker collection (only super admin can grant or revoke)
     match /admins/{uid} {
       allow get: if isSignedIn() && isValidId(uid) && (isOwner(uid) || isAdmin());
@@ -405,7 +421,27 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(recordId);
     }
 
-    // 10. Startup connection probe
+    // 10. Public Transparent Fund Ledger (no private PII, public read, admin write)
+    match /fund_transactions/{txId} {
+      allow get: if isValidId(txId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(txId)
+        && isValidFundTransaction(incoming())
+        && incoming().keys().hasAll(['type', 'title', 'category', 'amount', 'memberName', 'memberId', 'method', 'dateLabel', 'note', 'sourceRef', 'authorId', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['type', 'title', 'category', 'amount', 'memberName', 'memberId', 'method', 'dateLabel', 'note', 'sourceRef', 'authorId', 'createdAt', 'updatedAt'])
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(txId)
+        && isValidFundTransaction(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['type', 'title', 'category', 'amount', 'memberName', 'memberId', 'method', 'dateLabel', 'note', 'sourceRef', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(txId);
+    }
+
+    // 11. Startup connection probe
     match /test/connection {
       allow get: if true;
       allow list, create, update, delete: if false;

@@ -34,6 +34,7 @@ import {
   reviewApplicationAdmin,
   revokeAdminRole,
   seedStarterOrgContent,
+  syncHadiyaToFundAdmin,
   updateHadiyaStatusAdmin,
   updateMemberDesignationAdmin,
   updateOwnProfile,
@@ -1278,13 +1279,22 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({
                   {rec.status !== 'paid' && (
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        const matchedMember = members.find((m) => m.uid === rec.userId);
                         void updateHadiyaStatusAdmin(
                           rec.id,
                           'paid',
                           `অ্যাডমিন কর্তৃক নিশ্চিত${rec.txRef ? ` (${rec.txRef})` : ''}`
-                        ).then(onRefresh)
-                      }
+                        )
+                          .then(() =>
+                            syncHadiyaToFundAdmin({
+                              record: rec,
+                              memberId: matchedMember?.memberId || '',
+                              adminUid,
+                            })
+                          )
+                          .then(onRefresh);
+                      }}
                       className="min-h-[40px] px-4 rounded-xl bg-forest text-white text-xs font-bold cursor-pointer"
                     >
                       পরিশোধ নিশ্চিত করুন
