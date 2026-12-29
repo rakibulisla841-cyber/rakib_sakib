@@ -164,7 +164,7 @@ export const ORG_NAME = 'পুরাইকাটি–গোপালপুর 
 export const ORG_SHORT_NAME = 'আল-ইত্তিহাদ যুব সংঘ';
 export const ORG_ESTABLISHED = 'স্থাপিত ২০২৫';
 export const ORG_SLOGAN = 'একতা, সেবা ও নৈতিকতার পথে';
-export const HADIYA_SEND_MONEY_NUMBER = '01980946073';
+export const HADIYA_SEND_MONEY_NUMBER = '01941652382';
 
 export const SUGGESTED_DESIGNATIONS: string[] = [
   'সভাপতি',
