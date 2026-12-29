@@ -1,5 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  User,
+} from 'firebase/auth';
 import {
   Bell,
   CalendarCheck2,
@@ -235,6 +241,55 @@ function PortalApp() {
     setView('home');
   };
 
+  const getAuthErrorMessage = (err: unknown): string => {
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code?: unknown }).code || '')
+        : '';
+    if (code === 'auth/unauthorized-domain') {
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'আপনার ডোমেইন';
+      return `এই ডোমেইনটি (${host}) Firebase-এ অনুমোদিত নয়। Firebase Console → Authentication → Settings → Authorized domains-এ "${host}" যোগ করুন।`;
+    }
+    if (code === 'auth/popup-blocked') {
+      return 'ব্রাউজার লগইন পপআপ ব্লক করেছে। পপআপ অনুমতি দিন অথবা Chrome/Safari-এ খুলুন।';
+    }
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      return 'লগইন উইন্ডো বন্ধ করা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।';
+    }
+    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+      return 'ইমেইল অথবা পাসওয়ার্ড সঠিক নয়। পাসওয়ার্ড ভুলে গেলে নিচের "পাসওয়ার্ড ভুলে গেছেন?" থেকে রিকভারি করুন।';
+    }
+    if (code === 'auth/operation-not-allowed') {
+      return 'ইমেইল/পাসওয়ার্ড লগইন এখনো Firebase Console-এ চালু নেই। আপাতত গুগল দিয়ে লগইন করুন।';
+    }
+    if (code === 'auth/network-request-failed') {
+      return 'ইন্টারনেট সংযোগে সমস্যা হয়েছে। সংযোগ যাচাই করে আবার চেষ্টা করুন।';
+    }
+    return code
+      ? `লগইন সম্পন্ন হয়নি (${code})। অনুগ্রহ করে পুনরায় চেষ্টা করুন।`
+      : 'লগইন সম্পন্ন হয়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন।';
+  };
+
+  const handleEmailLogin = async (email: string, password: string): Promise<void> => {
+    setAuthLoading(true);
+    setAuthError('');
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      try {
+        sessionStorage.setItem('al_ittihad_started', '1');
+      } catch {
+        // ignore
+      }
+      await loadPrivateData(cred.user);
+      setView('home');
+    } catch (err) {
+      console.error('Email sign-in error:', err);
+      setAuthError(getAuthErrorMessage(err));
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
   const handleGoogleLogin = async (): Promise<User | null> => {
     setAuthLoading(true);
     setAuthError('');
@@ -250,7 +305,7 @@ function PortalApp() {
       return cred.user;
     } catch (err) {
       console.error('Google sign-in error:', err);
-      setAuthError('লগইন সম্পন্ন হয়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন।');
+      setAuthError(getAuthErrorMessage(err));
       return null;
     } finally {
       setAuthLoading(false);
@@ -266,6 +321,7 @@ function PortalApp() {
       return cred.user;
     } catch (err) {
       console.error('Google sign-in error:', err);
+      setAuthError(getAuthErrorMessage(err));
       return null;
     } finally {
       setAuthLoading(false);
@@ -323,6 +379,7 @@ function PortalApp() {
         onGoogleLogin={async () => {
           await handleGoogleLogin();
         }}
+        onEmailLogin={handleEmailLogin}
         onNavigate={navigate}
       />
     );
